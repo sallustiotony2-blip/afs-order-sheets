@@ -26,11 +26,12 @@ tr.tot td{font-weight:700;font-size:17px;border-bottom:0}
 .ao{display:grid;grid-template-columns:1fr 90px;gap:6px 10px;align-items:center;font-size:15px}.ao input{padding:7px 9px}
 .note{font-size:13px;color:var(--mute)}.warn{color:var(--warn);font-size:13px}
 .hide{display:none}
+.modes{display:flex;gap:8px;margin:12px 0 4px}.modes button{flex:1;font:inherit;font-weight:700;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--acc);background:#fff;color:var(--acc);cursor:pointer}.modes button.on{background:var(--acc);color:#fff}
 .okmsg{font-size:22px;font-weight:700;color:var(--acc);background:var(--acc2);border-radius:12px;padding:14px 16px;margin-top:6px;line-height:1.3}.failmsg{font-size:20px;font-weight:700;color:#8a2b2b;margin:6px 0 10px}.bigcall{display:block;text-align:center;background:var(--acc);color:#fff;font-size:24px;font-weight:800;padding:18px;border-radius:14px;text-decoration:none}
 .bigph{margin-top:14px;text-align:center;font-size:18px;font-weight:600;color:var(--mute)}.bigph a{display:inline-block;font-size:34px;font-weight:800;color:var(--acc);text-decoration:none;letter-spacing:.02em}.bigph.top{text-align:left;margin-top:8px;font-size:17px}.bigph.top a{font-size:26px}
 </style></head><body>
 <header><h1>Rigo's Carpet Cleaning Services — Installed Flooring Estimate</h1>
-<p>Pick your flooring, enter your room size, and see an installed price. Material + professional installation.</p><div class="bigph top">Call or text Tony: <a href="tel:6145575568">614-557-5568</a></div></header>
+<p>Pick your flooring, enter your room size, and see an installed price. Material + professional installation.</p><div class="modes" id="modes"><button data-m="cost" class="on">My cost</button><button data-m="cust">Create for Customer</button></div><div id="modenote" class="note"></div><div class="bigph top">Call or text Tony: <a href="tel:6145575568">614-557-5568</a></div></header>
 <main>
 <section class="card"><h2>1 · Choose flooring</h2>
 <input id="q" placeholder="Search a color or style — e.g. gray, oak, Trailblaze">
@@ -72,6 +73,7 @@ const D={"items":[{"cat":"Carpet","sec":"Broadloom","brand":"","style":"Rule Bre
 const LAB={carpet:{r:12/9,t:'Carpet installation ($12.00/sq yd)'},lvp:{r:2.25,t:'Vinyl plank installation ($2.25/sq ft)'},lam:{r:2.5,t:'Laminate installation ($2.50/sq ft)'},ct:{r:1,t:'Carpet tile installation ($1.00/sq ft)'},tile:{r:8,t:'Tile installation'},hw:{r:9.5,t:'Hardwood installation ($9.50/sq ft)'},ehw:{r:11,t:'Engineered hardwood installation, glue assist ($11.00/sq ft)'}};
 const EX={tu:[.345,'Take up & haul old flooring','sq ft'],tt:[3.45,'Tile tear-out — demo & disposal','sq ft'],st:[6,'Carpet steps — standard','steps'],stt:[10,'Carpet steps — tailored','steps'],tr:[35,'Stair tread installation','steps'],qr:[1,'Shoe molding / quarter round','lin ft'],to:[50,'Remove & replace toilet','ea'],pf:[100,'Picture-frame fireplace','ea'],uf:[100,'Undercut fireplace','ea']};
 const TL={floor:[10,'Floor'],wall:[12,'Wall'],back:[22,'Backsplash'],pan:[22,'Shower pan'],niche:[22,'Niche']};
+let MODE='cost';const M=()=>MODE==='cust'?1.3:1;
 const TONY='tony.sallustio@afsgroup.com';
 const $=id=>document.getElementById(id),money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const CATS=['All','Carpet','Luxury Vinyl','Laminate','Hardwood','Tile','Rubber'];let cat='All',sel=null,lines=[];
@@ -82,21 +84,21 @@ $('cats').onclick=e=>{if(!e.target.dataset.c)return;cat=e.target.dataset.c;[...$
 const norm=s=>String(s||'').toLowerCase().replace(/grey/g,'gray').replace(/[^a-z0-9 ]+/g,' ');
 const fw=v=>{const f=Math.floor(v+1e-6),n=Math.round((v-f)*12);return f+"'"+(n?n+'"':'')+' wide'};
 const name=i=>(i.brand&&!/^(afs|highbank)$/i.test(i.brand)?i.brand+' ':'')+i.style;
-const inst=i=>i.lab?i.p+LAB[i.lab].r*(i.u==='sy'?9:1):null;
+const inst=i=>i.lab?i.p*M()+LAB[i.lab].r*(i.u==='sy'?9:1):null;
 function render(){const q=norm($('q').value).split(' ').filter(Boolean);
  const r=D.items.map((i,k)=>({i,k})).filter(({i})=>(cat==='All'||i.cat===cat)&&q.every(w=>norm([i.cat,i.sec,i.brand,i.style,i.desc,i.colors.join(' ')].join(' ')).includes(w)));
- $('res').innerHTML=r.slice(0,200).map(({i,k})=>`<div class="r${sel===k?' sel':''}" data-k="${k}"><div>${name(i)}<small>${i.sec}${i.colors.length?' · '+i.colors.length+' color'+(i.colors.length>1?'s':''):''}</small></div><div style="text-align:right"><b>${i.lab?money(inst(i))+'/'+i.u:money(i.p)+'/'+i.u}</b><small>${i.lab==='tile'?'installed on floor':i.lab?'installed':'material only'}</small></div></div>`).join('')||'<div class="r">No match. Call Tony — he can get almost anything.</div>'}
+ $('res').innerHTML=r.slice(0,200).map(({i,k})=>`<div class="r${sel===k?' sel':''}" data-k="${k}"><div>${name(i)}<small>${i.sec}${i.colors.length?' · '+i.colors.length+' color'+(i.colors.length>1?'s':''):''}</small></div><div style="text-align:right"><b>${i.lab?money(inst(i))+'/'+i.u:money(i.p*M())+'/'+i.u}</b><small>${i.lab==='tile'?'installed on floor':i.lab?'installed':'material only'}</small></div></div>`).join('')||'<div class="r">No match. Call Tony — he can get almost anything.</div>'}
 $('q').oninput=render;
 $('res').onclick=e=>{const el=e.target.closest('.r[data-k]');if(!el)return;sel=+el.dataset.k;render();showPick()};
 function showPick(){const i=D.items[sel],car=i.lab==='carpet';
  $('pick').classList.remove('hide');
- $('pick').innerHTML=`<b>${name(i)}</b><br><small>${i.desc||''}</small><br>Material ${money(i.p)}/${i.u}${i.lab==='tile'?' + tile installation (floor $10, wall $12, backsplash / shower pan / niche $22 per sq ft)':i.lab?' + '+LAB[i.lab].t:' · installation priced at the measure'}${i.so?'<br><span class="warn">Special order — ask about lead time.</span>':''}
+ $('pick').innerHTML=`<b>${name(i)}</b><br><small>${i.desc||''}</small><br>Material ${money(i.p*M())}/${i.u}${i.lab==='tile'?' + tile installation (floor $10, wall $12, backsplash / shower pan / niche $22 per sq ft)':i.lab?' + '+LAB[i.lab].t:' · installation priced at the measure'}${i.so?'<br><span class="warn">Special order — ask about lead time.</span>':''}
  ${i.colors.length?`<label>Color</label><select id="pc">${i.colors.map(c=>`<option>${c}</option>`).join('')}</select>`:''}
  ${i.lab==='tile'?`<label>Where is it going?</label><select id="tl">${Object.entries(TL).map(([k,v])=>`<option value="${k}">${v[1]} — $${v[0].toFixed(2)}/sq ft install</option>`).join('')}</select>`:''}${car?`<label>Roll width</label><select id="rw">${[12,13+2/12,13.5,15,16+4/12].concat(i.w||[]).filter((v,k,arr)=>arr.findIndex(x=>Math.abs(x-v)<.01)===k).sort((x,y)=>x-y).map(v=>`<option value="${v}"${Math.abs(v-(i.w||[12])[0])<.01?' selected':''}>${fw(v)}</option>`).join('')}</select>
  <label>Length needed</label><div class="row"><input id="lf" type="number" min="0" placeholder="feet"><input id="li" type="number" min="0" max="11" placeholder="inches"></div>
  <div class="note" id="syl" style="margin-top:6px">Enter the length of carpet off the roll. Add a few inches for trimming.</div>`:`<label>Room width</label><div class="row"><input id="rw1" type="number" min="0" placeholder="feet"><input id="rw2" type="number" min="0" max="11" placeholder="inches"></div><label>Room length</label><div class="row"><input id="rl1" type="number" min="0" placeholder="feet"><input id="rl2" type="number" min="0" max="11" placeholder="inches"></div>
  <label>Square footage (fills in from the room size, or type it)</label><input id="pa" type="number" min="0" placeholder="e.g. 450"><div class="note">More than one room? Add each room separately.</div>`}
- ${car?`<label>Carpet pad</label><select id="pp">${D.pad.map((p,k)=>`<option value="${k}"${/7\/16" 6 lb/i.test(p.n)?' selected':''}>${p.n} — ${money(p.p)}/sf</option>`).join('')}<option value="-1">No pad</option></select>`:''}
+ ${car?`<label>Carpet pad</label><select id="pp">${D.pad.map((p,k)=>`<option value="${k}"${/7\/16" 6 lb/i.test(p.n)?' selected':''}>${p.n} — ${money(p.p*M())}/sf</option>`).join('')}<option value="-1">No pad</option></select>`:''}
  <label>Subfloor type</label><select id="sf"><option value="">Choose one…</option><option>Wood</option><option>Concrete</option><option>Not sure</option></select>
  <div style="margin-top:10px"><button class="btn" id="add">Add to estimate</button></div>`;
  $('add').onclick=add;if(!car){const r=()=>{const w=(+$('rw1').value||0)+(+$('rw2').value||0)/12,l=(+$('rl1').value||0)+(+$('rl2').value||0)/12;if(w>0&&l>0)$('pa').value=Math.round(w*l*100)/100};['rw1','rw2','rl1','rl2'].forEach(k=>$(k).oninput=r)}if(car){const u=()=>{const l=(+$('lf').value||0)+(+$('li').value||0)/12,w=+$('rw').value;$('syl').textContent=l>0?fw(w).replace(' wide','')+' × '+(+$('lf').value||0)+"'"+((+$('li').value||0)?(+$('li').value)+'"':'')+' = '+(Math.round(w*l/9*100)/100)+' sq yd':'Enter the length of carpet off the roll. Add a few inches for trimming.'};['rw','lf','li'].forEach(k=>$(k).oninput=$(k).onchange=u)}}
@@ -107,14 +109,14 @@ function add(){const i=D.items[sel],car=i.lab==='carpet';let a,cw,cl;
  if(!$('sf').value){alert('Please choose the subfloor type (wood or concrete).');return}
  const sfl=' — '+$('sf').value.toLowerCase()+' subfloor';
  const rs=!car&&$('rw1').value&&$('rl1').value?' — room '+(+$('rw1').value)+"'"+((+$('rw2').value)?(+$('rw2').value)+'"':'')+' × '+(+$('rl1').value)+"'"+((+$('rl2').value)?(+$('rl2').value)+'"':''):'';
- const L={name:name(i)+($('pc')?' — '+$('pc').value:'')+rs+sfl,items:[{t:'Material: '+mt,amt:mq*i.p}]};
- if($('pp')&&+$('pp').value>=0){const p=D.pad[+$('pp').value];L.items.push({t:'Pad: '+p.n+' ('+sy+' sq yd)',amt:a*p.p})}
+ const L={name:name(i)+($('pc')?' — '+$('pc').value:'')+rs+sfl,items:[{t:'Material: '+mt,amt:mq*i.p,mt:1}]};
+ if($('pp')&&+$('pp').value>=0){const p=D.pad[+$('pp').value];L.items.push({t:'Pad: '+p.n+' ('+sy+' sq yd)',amt:a*p.p,mt:1})}
  if(i.lab==='tile'){const t=TL[$('tl').value];L.name+=' ('+t[1].toLowerCase()+')';L.items.push({t:t[1]+' tile installation ($'+t[0].toFixed(2)+'/sq ft) — '+aw+' sq ft (incl. 10% waste)',amt:aw*t[0],lk:'h'})}else if(i.lab){L.items.push({t:LAB[i.lab].t+(car?' — '+sy+' sq yd':' — '+aw+' sq ft (incl. 10% waste)'),amt:car?sy*12:aw*LAB[i.lab].r,lk:(car||i.lab==='ct')?'c':'h'})}else L.items.push({t:'Installation: priced at the measure',amt:0,tbd:1});
  lines.push(L);save();sel=null;$('pick').classList.add('hide');render();draw()}
 const allLab=()=>lines.flatMap(L=>L.items.filter(x=>x.lk));
 const minLab=()=>allLab().some(x=>x.lk==='h')?250:150;
 const labTot=()=>allLab().reduce((b,x)=>b+x.amt,0);
-function disp(x){if(x.lk){const its=allLab(),m=minLab();if(its.length===1&&labTot()<m)return {t:x.t.split(' — ')[0].replace(/\s*\(.*?\)/,'')+' — minimum labor charge',amt:m}}return x}
+function disp(x){if(x.lk){const its=allLab(),m=minLab();if(its.length===1&&labTot()<m)return {t:x.t.split(' — ')[0].replace(/\s*\(.*?\)/,'')+' — minimum labor charge',amt:m}}return x.mt?Object.assign({},x,{amt:x.amt*M()}):x}
 function extras(){const out=[];{const its=allLab(),m=minLab(),v=labTot();if(its.length>1&&v<m)out.push({t:'Minimum labor charge ($'+m+(m===250?', hard surface job':', carpet job')+') — adjustment',amt:m-v})}for(const k in EX){const n=+$(k).value||0;if(n>0)out.push({t:EX[k][1]+' ('+n+' '+EX[k][2]+' × '+money(EX[k][0])+')',amt:n*EX[k][0]})}
  if($('pr').checked)out.push({t:'Floor prep / leveling (minimum)',amt:100});if($('mr').checked)out.push({t:'Moisture reading',amt:150});if($('ul').checked)out.push({t:'Underlayment: priced at the measure',amt:0,tbd:1});if($('fu').checked)out.push({t:'Move furniture: priced at the measure',amt:0,tbd:1});return out}
 function draw(){let t=0,rows='';lines.forEach((L,k)=>{rows+=`<tr><td colspan="2"><b>${L.name}</b> <button class="x" data-x="${k}" title="Remove">✕</button></td></tr>`;L.items.forEach(y=>{const x=disp(y);t+=x.amt;rows+=`<tr><td>${x.t}</td><td class="a">${y.tbd?'TBD':money(x.amt)}</td></tr>`})});
@@ -124,7 +126,7 @@ function draw(){let t=0,rows='';lines.forEach((L,k)=>{rows+=`<tr><td colspan="2"
 $('tbl').onclick=e=>{if(e.target.dataset.x!=null){lines.splice(+e.target.dataset.x,1);save();draw()}};
 document.querySelectorAll('.ao input').forEach(x=>x.oninput=x.onchange=draw);
 $('clr').onclick=()=>{lines=[];save();document.querySelectorAll('.ao input').forEach(x=>x.type==='checkbox'?x.checked=false:x.value='');draw()};
-function text(){const t=draw();let s='Estimate request\nName: '+$('nm').value+'\nPhone: '+$('ph').value+'\nEmail: '+$('em').value+'\nAddress: '+$('ad').value+'\n\n';
+function text(){const t=draw();let s='Estimate request ('+(MODE==='cust'?'customer prices – material at 30% markup':'Rigo cost')+')\nName: '+$('nm').value+'\nPhone: '+$('ph').value+'\nEmail: '+$('em').value+'\nAddress: '+$('ad').value+'\n\n';
  lines.forEach(L=>{s+=L.name+'\n';L.items.forEach(y=>{const x=disp(y);s+='  - '+x.t+': '+(y.tbd?'TBD':money(x.amt))+'\n'})});
  const ex=extras();if(ex.length){s+='Extras\n';ex.forEach(x=>s+='  - '+x.t+': '+(x.tbd?'TBD':money(x.amt))+'\n')}
  return s+'\nEstimated total: '+money(t)+'\nNotes: '+$('nt').value}
@@ -132,5 +134,6 @@ $('send').onclick=()=>{if(!$('nm').value.trim()||!$('ph').value.trim())return al
  const m='mailto:'+TONY+'?subject='+encodeURIComponent("Rigo's Carpet Cleaning Services estimate request – "+$('nm').value.trim())+'&body='+encodeURIComponent(text());location.href=m;
  $('sent').innerHTML='<div class="okmsg">Your email app should open with the estimate filled in — just press Send.</div><div class="note" style="margin-top:8px">If nothing opened, please call:</div><a class="bigcall" href="tel:6145575568">📞 Call Tony<br><span style="white-space:nowrap">614-557-5568</span></a>'};
 $('ph').oninput=()=>{const d=$('ph').value.replace(/\D/g,'').replace(/^1(?=\d{10})/,'').slice(0,10);$('ph').value=d.length>6?d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6):d.length>3?d.slice(0,3)+'-'+d.slice(3):d};
+$('modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;MODE=m;[...$('modes').children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('modenote').textContent=m==='cust'?'Showing customer prices: flooring material and pad at 30% markup. Installation is the same.':'Showing your cost.';render();if(sel!=null&&!$('pick').classList.contains('hide'))showPick();draw()};
 render();draw();
 </script></body></html>
