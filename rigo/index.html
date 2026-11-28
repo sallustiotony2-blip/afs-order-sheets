@@ -74,7 +74,7 @@ const D={"items":[{"cat":"Carpet","sec":"Broadloom","brand":"","style":"Rule Bre
 const LAB={carpet:{r:12/9,t:'Carpet installation ($12.00/sq yd)'},lvp:{r:2.25,t:'Vinyl plank installation ($2.25/sq ft)'},lam:{r:2.5,t:'Laminate installation ($2.50/sq ft)'},ct:{r:1,t:'Carpet tile installation ($1.00/sq ft)'},tile:{r:8,t:'Tile installation'},hw:{r:9.5,t:'Hardwood installation ($9.50/sq ft)'},ehw:{r:11,t:'Engineered hardwood installation, glue assist ($11.00/sq ft)'}};
 const EX={tu:[.345,'Take up & haul old flooring','sq ft'],tt:[3.45,'Tile tear-out — demo & disposal','sq ft'],st:[6,'Carpet steps — standard','steps'],stt:[10,'Carpet steps — tailored','steps'],tr:[35,'Stair tread installation','steps'],qr:[1,'Shoe molding / quarter round','lin ft'],to:[50,'Remove & replace toilet','ea'],pf:[100,'Picture-frame fireplace','ea'],uf:[100,'Undercut fireplace','ea']};
 const TL={floor:[10,'Floor'],wall:[12,'Wall'],back:[22,'Backsplash'],pan:[22,'Shower pan'],niche:[22,'Niche']};
-let MODE='cost',MK=30;const M=()=>MODE==='cust'?1+MK/100:1;
+let MODE='cost',MK=30;const M=()=>MODE==='cust'?1+MK/100:1;const XM=()=>MODE==='cust'?1.3:1;
 const TONY='tony.sallustio@afsgroup.com';
 const $=id=>document.getElementById(id),money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const CATS=['All','Carpet','Luxury Vinyl','Laminate','Hardwood','Tile','Rubber'];let cat='All',sel=null,lines=[];
@@ -118,8 +118,8 @@ const allLab=()=>lines.flatMap(L=>L.items.filter(x=>x.lk));
 const minLab=()=>allLab().some(x=>x.lk==='h')?250:150;
 const labTot=()=>allLab().reduce((b,x)=>b+x.amt,0);
 function disp(x){if(x.lk){const its=allLab(),m=minLab();if(its.length===1&&labTot()<m)return {t:x.t.split(' — ')[0].replace(/\s*\(.*?\)/,'')+' — minimum labor charge',amt:m}}return x.mt?Object.assign({},x,{amt:x.amt*M()}):x}
-function extras(){const out=[];{const its=allLab(),m=minLab(),v=labTot();if(its.length>1&&v<m)out.push({t:'Minimum labor charge ($'+m+(m===250?', hard surface job':', carpet job')+') — adjustment',amt:m-v})}for(const k in EX){const n=+$(k).value||0;if(n>0)out.push({t:EX[k][1]+' ('+n+' '+EX[k][2]+' × '+money(EX[k][0])+')',amt:n*EX[k][0]})}
- if($('pr').checked)out.push({t:'Floor prep / leveling (minimum)',amt:100});if($('mr').checked)out.push({t:'Moisture reading',amt:150});if($('ul').checked)out.push({t:'Underlayment: priced at the measure',amt:0,tbd:1});if($('fu').checked)out.push({t:'Move furniture: priced at the measure',amt:0,tbd:1});return out}
+function extras(){const out=[];{const its=allLab(),m=minLab(),v=labTot();if(its.length>1&&v<m)out.push({t:'Minimum labor charge ($'+m+(m===250?', hard surface job':', carpet job')+') — adjustment',amt:m-v})}for(const k in EX){const n=+$(k).value||0;if(n>0)out.push({t:EX[k][1]+' ('+n+' '+EX[k][2]+' × '+money(EX[k][0]*XM())+')',amt:n*EX[k][0]*XM()})}
+ if($('pr').checked)out.push({t:'Floor prep / leveling (minimum)',amt:100*XM()});if($('mr').checked)out.push({t:'Moisture reading',amt:150*XM()});if($('ul').checked)out.push({t:'Underlayment: priced at the measure',amt:0,tbd:1});if($('fu').checked)out.push({t:'Move furniture: priced at the measure',amt:0,tbd:1});return out}
 function draw(){let t=0,rows='';lines.forEach((L,k)=>{rows+=`<tr><td colspan="2"><b>${L.name}</b> <button class="x" data-x="${k}" title="Remove">✕</button></td></tr>`;L.items.forEach(y=>{const x=disp(y);t+=x.amt;rows+=`<tr><td>${x.t}</td><td class="a">${y.tbd?'TBD':money(x.amt)}</td></tr>`})});
  const ex=extras();if(ex.length){rows+='<tr><td colspan="2"><b>Extras</b></td></tr>';ex.forEach(x=>{t+=x.amt;rows+=`<tr><td>${x.t}</td><td class="a">${x.tbd?'TBD':money(x.amt)}</td></tr>`})}
  rows+=lines.length||ex.length?`<tr class="tot"><td>Estimated total</td><td class="a">${money(t)}</td></tr>`:'<tr><td class="note">Nothing added yet — pick a floor on the left.</td></tr>';
@@ -127,7 +127,7 @@ function draw(){let t=0,rows='';lines.forEach((L,k)=>{rows+=`<tr><td colspan="2"
 $('tbl').onclick=e=>{if(e.target.dataset.x!=null){lines.splice(+e.target.dataset.x,1);save();draw()}};
 document.querySelectorAll('.ao input').forEach(x=>x.oninput=x.onchange=draw);
 $('clr').onclick=()=>{lines=[];save();document.querySelectorAll('.ao input').forEach(x=>x.type==='checkbox'?x.checked=false:x.value='');draw()};
-function text(){const t=draw();let s='Estimate request ('+(MODE==='cust'?'customer prices – material at '+MK+'% markup':'Rigo cost')+')\nName: '+$('nm').value+'\nPhone: '+$('ph').value+'\nEmail: '+$('em').value+'\nAddress: '+$('ad').value+'\n\n';
+function text(){const t=draw();let s='Estimate request ('+(MODE==='cust'?'customer prices – material at '+MK+'% markup, extras at 30%':'Rigo cost')+')\nName: '+$('nm').value+'\nPhone: '+$('ph').value+'\nEmail: '+$('em').value+'\nAddress: '+$('ad').value+'\n\n';
  lines.forEach(L=>{s+=L.name+'\n';L.items.forEach(y=>{const x=disp(y);s+='  - '+x.t+': '+(y.tbd?'TBD':money(x.amt))+'\n'})});
  const ex=extras();if(ex.length){s+='Extras\n';ex.forEach(x=>s+='  - '+x.t+': '+(x.tbd?'TBD':money(x.amt))+'\n')}
  return s+'\nEstimated total: '+money(t)+'\nNotes: '+$('nt').value}
@@ -136,7 +136,7 @@ $('send').onclick=()=>{if(!$('nm').value.trim()||!$('ph').value.trim())return al
  $('sent').innerHTML='<div class="okmsg">Your email app should open with the estimate filled in — just press Send.</div><div class="note" style="margin-top:8px">If nothing opened, please call:</div><a class="bigcall" href="tel:6145575568">📞 Call Tony<br><span style="white-space:nowrap">614-557-5568</span></a>'};
 $('ph').oninput=()=>{const d=$('ph').value.replace(/\D/g,'').replace(/^1(?=\d{10})/,'').slice(0,10);$('ph').value=d.length>6?d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6):d.length>3?d.slice(0,3)+'-'+d.slice(3):d};
 $('modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;MODE=m;[...$('modes').children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('mks').classList.toggle('hide',m!=='cust');refreshMode()};
-function refreshMode(){$('modenote').textContent=MODE==='cust'?'Showing customer prices: flooring material and pad at '+MK+'% markup. Installation is the same.':'Showing your cost.';render();if(sel!=null&&!$('pick').classList.contains('hide'))showPick();draw()}
+function refreshMode(){$('modenote').textContent=MODE==='cust'?'Showing customer prices: flooring material and pad at '+MK+'% markup, extras at 30% markup. Installation is the same.':'Showing your cost.';render();if(sel!=null&&!$('pick').classList.contains('hide'))showPick();draw()}
 $('mks').onclick=e=>{const k=e.target.dataset.k;if(!k)return;MK=+k;[...$('mks').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset.k===k));refreshMode()};
 render();draw();
 </script></body></html>
