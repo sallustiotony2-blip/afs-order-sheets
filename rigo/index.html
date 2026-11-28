@@ -26,12 +26,13 @@ tr.tot td{font-weight:700;font-size:17px;border-bottom:0}
 .ao{display:grid;grid-template-columns:1fr 90px;gap:6px 10px;align-items:center;font-size:15px}.ao input{padding:7px 9px}
 .note{font-size:13px;color:var(--mute)}.warn{color:var(--warn);font-size:13px}
 .hide{display:none}
+.mks.hide{display:none}.mks:not(.hide){display:flex;gap:6px;align-items:center;margin:6px 0;font-weight:700;color:var(--mute)}.mks button{flex:1;font:inherit;font-weight:700;padding:9px 4px;border-radius:10px;border:2px solid var(--acc);background:#fff;color:var(--acc);cursor:pointer}.mks button.on{background:var(--acc);color:#fff}
 .modes{display:flex;gap:8px;margin:12px 0 4px}.modes button{flex:1;font:inherit;font-weight:700;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--acc);background:#fff;color:var(--acc);cursor:pointer}.modes button.on{background:var(--acc);color:#fff}
 .okmsg{font-size:22px;font-weight:700;color:var(--acc);background:var(--acc2);border-radius:12px;padding:14px 16px;margin-top:6px;line-height:1.3}.failmsg{font-size:20px;font-weight:700;color:#8a2b2b;margin:6px 0 10px}.bigcall{display:block;text-align:center;background:var(--acc);color:#fff;font-size:24px;font-weight:800;padding:18px;border-radius:14px;text-decoration:none}
 .bigph{margin-top:14px;text-align:center;font-size:18px;font-weight:600;color:var(--mute)}.bigph a{display:inline-block;font-size:34px;font-weight:800;color:var(--acc);text-decoration:none;letter-spacing:.02em}.bigph.top{text-align:left;margin-top:8px;font-size:17px}.bigph.top a{font-size:26px}
 </style></head><body>
 <header><h1>Rigo's Carpet Cleaning Services — Installed Flooring Estimate</h1>
-<p>Pick your flooring, enter your room size, and see an installed price. Material + professional installation.</p><div class="modes" id="modes"><button data-m="cost" class="on">My cost</button><button data-m="cust">Create for Customer</button></div><div id="modenote" class="note"></div><div class="bigph top">Call or text Tony: <a href="tel:6145575568">614-557-5568</a></div></header>
+<p>Pick your flooring, enter your room size, and see an installed price. Material + professional installation.</p><div class="modes" id="modes"><button data-m="cost" class="on">My cost</button><button data-m="cust">Create for Customer</button></div><div class="mks hide" id="mks"><span>Markup:</span><button data-k="30" class="on">30%</button><button data-k="35">35%</button><button data-k="40">40%</button><button data-k="45">45%</button></div><div id="modenote" class="note"></div><div class="bigph top">Call or text Tony: <a href="tel:6145575568">614-557-5568</a></div></header>
 <main>
 <section class="card"><h2>1 · Choose flooring</h2>
 <input id="q" placeholder="Search a color or style — e.g. gray, oak, Trailblaze">
@@ -73,7 +74,7 @@ const D={"items":[{"cat":"Carpet","sec":"Broadloom","brand":"","style":"Rule Bre
 const LAB={carpet:{r:12/9,t:'Carpet installation ($12.00/sq yd)'},lvp:{r:2.25,t:'Vinyl plank installation ($2.25/sq ft)'},lam:{r:2.5,t:'Laminate installation ($2.50/sq ft)'},ct:{r:1,t:'Carpet tile installation ($1.00/sq ft)'},tile:{r:8,t:'Tile installation'},hw:{r:9.5,t:'Hardwood installation ($9.50/sq ft)'},ehw:{r:11,t:'Engineered hardwood installation, glue assist ($11.00/sq ft)'}};
 const EX={tu:[.345,'Take up & haul old flooring','sq ft'],tt:[3.45,'Tile tear-out — demo & disposal','sq ft'],st:[6,'Carpet steps — standard','steps'],stt:[10,'Carpet steps — tailored','steps'],tr:[35,'Stair tread installation','steps'],qr:[1,'Shoe molding / quarter round','lin ft'],to:[50,'Remove & replace toilet','ea'],pf:[100,'Picture-frame fireplace','ea'],uf:[100,'Undercut fireplace','ea']};
 const TL={floor:[10,'Floor'],wall:[12,'Wall'],back:[22,'Backsplash'],pan:[22,'Shower pan'],niche:[22,'Niche']};
-let MODE='cost';const M=()=>MODE==='cust'?1.3:1;
+let MODE='cost',MK=30;const M=()=>MODE==='cust'?1+MK/100:1;
 const TONY='tony.sallustio@afsgroup.com';
 const $=id=>document.getElementById(id),money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const CATS=['All','Carpet','Luxury Vinyl','Laminate','Hardwood','Tile','Rubber'];let cat='All',sel=null,lines=[];
@@ -126,7 +127,7 @@ function draw(){let t=0,rows='';lines.forEach((L,k)=>{rows+=`<tr><td colspan="2"
 $('tbl').onclick=e=>{if(e.target.dataset.x!=null){lines.splice(+e.target.dataset.x,1);save();draw()}};
 document.querySelectorAll('.ao input').forEach(x=>x.oninput=x.onchange=draw);
 $('clr').onclick=()=>{lines=[];save();document.querySelectorAll('.ao input').forEach(x=>x.type==='checkbox'?x.checked=false:x.value='');draw()};
-function text(){const t=draw();let s='Estimate request ('+(MODE==='cust'?'customer prices – material at 30% markup':'Rigo cost')+')\nName: '+$('nm').value+'\nPhone: '+$('ph').value+'\nEmail: '+$('em').value+'\nAddress: '+$('ad').value+'\n\n';
+function text(){const t=draw();let s='Estimate request ('+(MODE==='cust'?'customer prices – material at '+MK+'% markup':'Rigo cost')+')\nName: '+$('nm').value+'\nPhone: '+$('ph').value+'\nEmail: '+$('em').value+'\nAddress: '+$('ad').value+'\n\n';
  lines.forEach(L=>{s+=L.name+'\n';L.items.forEach(y=>{const x=disp(y);s+='  - '+x.t+': '+(y.tbd?'TBD':money(x.amt))+'\n'})});
  const ex=extras();if(ex.length){s+='Extras\n';ex.forEach(x=>s+='  - '+x.t+': '+(x.tbd?'TBD':money(x.amt))+'\n')}
  return s+'\nEstimated total: '+money(t)+'\nNotes: '+$('nt').value}
@@ -134,6 +135,8 @@ $('send').onclick=()=>{if(!$('nm').value.trim()||!$('ph').value.trim())return al
  const m='mailto:'+TONY+'?subject='+encodeURIComponent("Rigo's Carpet Cleaning Services estimate request – "+$('nm').value.trim())+'&body='+encodeURIComponent(text());location.href=m;
  $('sent').innerHTML='<div class="okmsg">Your email app should open with the estimate filled in — just press Send.</div><div class="note" style="margin-top:8px">If nothing opened, please call:</div><a class="bigcall" href="tel:6145575568">📞 Call Tony<br><span style="white-space:nowrap">614-557-5568</span></a>'};
 $('ph').oninput=()=>{const d=$('ph').value.replace(/\D/g,'').replace(/^1(?=\d{10})/,'').slice(0,10);$('ph').value=d.length>6?d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6):d.length>3?d.slice(0,3)+'-'+d.slice(3):d};
-$('modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;MODE=m;[...$('modes').children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('modenote').textContent=m==='cust'?'Showing customer prices: flooring material and pad at 30% markup. Installation is the same.':'Showing your cost.';render();if(sel!=null&&!$('pick').classList.contains('hide'))showPick();draw()};
+$('modes').onclick=e=>{const m=e.target.dataset.m;if(!m)return;MODE=m;[...$('modes').children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('mks').classList.toggle('hide',m!=='cust');refreshMode()};
+function refreshMode(){$('modenote').textContent=MODE==='cust'?'Showing customer prices: flooring material and pad at '+MK+'% markup. Installation is the same.':'Showing your cost.';render();if(sel!=null&&!$('pick').classList.contains('hide'))showPick();draw()}
+$('mks').onclick=e=>{const k=e.target.dataset.k;if(!k)return;MK=+k;[...$('mks').querySelectorAll('button')].forEach(b=>b.classList.toggle('on',b.dataset.k===k));refreshMode()};
 render();draw();
 </script></body></html>
