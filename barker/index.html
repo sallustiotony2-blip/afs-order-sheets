@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Barker — AFS Order Sheet and Installed Estimate</title>
+<title>Barker Management — AFS Order Sheet</title>
 <style>
 :root{--bg:#f6f5f2;--card:#fff;--ink:#1d2321;--mute:#6b736f;--line:#e4e2dc;--acc:#2f5d50;--acc2:#e8f0ec;--warn:#8a5a00}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -32,8 +32,8 @@ tr.tot td{font-weight:700;font-size:17px;border-bottom:0}
 .okmsg{font-size:22px;font-weight:700;color:var(--acc);background:var(--acc2);border-radius:12px;padding:14px 16px;margin-top:6px;line-height:1.3}.failmsg{font-size:20px;font-weight:700;color:#8a2b2b;margin:6px 0 10px}.bigcall{display:block;text-align:center;background:var(--acc);color:#fff;font-size:24px;font-weight:800;padding:18px;border-radius:14px;text-decoration:none}
 .bigph{margin-top:14px;text-align:center;font-size:18px;font-weight:600;color:var(--mute)}.bigph a{display:inline-block;font-size:34px;font-weight:800;color:var(--acc);text-decoration:none;letter-spacing:.02em}.bigph.top{text-align:left;margin-top:8px;font-size:17px}.bigph.top a{font-size:26px}
 </style></head><body>
-<header><h1>Barker — AFS Order Sheet &amp; Installed Estimate</h1>
-<p>Pick your flooring, enter your room size, and see an installed price. Material + professional installation.</p><div class="modes" id="modes"><button data-m="cost" class="on">My cost</button><button data-m="cust">Create for Customer</button></div><div class="mks hide" id="mks"><span>Markup:</span><button data-k="30" class="on">30%</button><button data-k="35">35%</button><button data-k="40">40%</button><button data-k="45">45%</button></div><div id="modenote" class="note">Showing your AFS wholesale cost. Add materials and send an order or quote request to Tony.</div><div class="bigph top" id="topph">Call or text Tony: <a href="tel:6145575568">614-557-5568</a></div></header>
+<header><h1>Barker Management — AFS Order Sheet</h1>
+<p>Pick your flooring, enter how much you need, and send an order or quote request to Tony.</p><div class="modes" id="modes" style="display:none"><button data-m="cost" class="on">My cost</button><button data-m="cust">Create for Customer</button></div><div class="mks hide" id="mks"><span>Markup:</span><button data-k="30" class="on">30%</button><button data-k="35">35%</button><button data-k="40">40%</button><button data-k="45">45%</button></div><div id="modenote" class="note">Showing your AFS wholesale cost. Add materials and send an order or quote request to Tony.</div><div class="bigph top" id="topph">Call or text Tony: <a href="tel:6145575568">614-557-5568</a></div></header>
 <main>
 <section class="card"><h2>1 · Choose flooring</h2>
 <input id="q" placeholder="Search a color or style — e.g. gray, oak, Trailblaze">
@@ -138,21 +138,21 @@ function draw(){let t=0,rows='';lines.forEach((L,k)=>{rows+=`<tr><td colspan="2"
 $('tbl').onclick=e=>{if(e.target.dataset.x!=null){lines.splice(+e.target.dataset.x,1);save();draw()}};
 document.querySelectorAll('.ao input').forEach(x=>x.oninput=x.onchange=draw);
 $('clr').onclick=()=>{lines=[];save();document.querySelectorAll('.ao input').forEach(x=>x.type==='checkbox'?x.checked=false:x.value='');draw()};
-function text(){const t=draw();let s="Barker — Flooring Estimate\n\nCustomer: "+$('nm').value+'\nPhone: '+$('ph').value+'\nEmail: '+$('em').value+'\nAddress: '+$('ad').value+'\n\n';
+function text(){const t=draw();let s="Barker Management — Flooring Estimate\n\nCustomer: "+$('nm').value+'\nPhone: '+$('ph').value+'\nEmail: '+$('em').value+'\nAddress: '+$('ad').value+'\n\n';
  lines.forEach(L=>{s+=L.name+'\n';L.items.filter(vis).forEach(y=>{const x=disp(y);s+='  - '+x.t+': '+(y.tbd?'TBD':money(x.amt))+'\n'})});
  const ex=MODE==='cust'?extras():[];if(ex.length){s+='Extras\n';ex.forEach(x=>s+='  - '+x.t+': '+(x.tbd?'TBD':money(x.amt))+'\n')}
  return s+'\nEstimated total: '+money(t)+($('nt').value?'\nNotes: '+$('nt').value:'')+'\n\nThis is an estimate. Final price is confirmed after an on-site measure.'}
 $('send').onclick=()=>{if(!lines.length)return alert('Add flooring first.');
- location.href='mailto:'+encodeURIComponent($('em').value.trim())+'?subject='+encodeURIComponent("Your flooring estimate – Barker")+'&body='+encodeURIComponent(text());
+ location.href='mailto:'+encodeURIComponent($('em').value.trim())+'?subject='+encodeURIComponent("Your flooring estimate – Barker Management")+'&body='+encodeURIComponent(text());
  $('sent').innerHTML='<div class="okmsg">Your email app should open with the estimate filled in for your customer — just press Send.</div>'};
 $('prt').onclick=()=>window.print();
 let OQ='order';
 $('oq').onclick=e=>{const o=e.target.dataset.o;if(!o)return;OQ=o;[...$('oq').children].forEach(b=>b.classList.toggle('on',b.dataset.o===o));$('osend').textContent=o==='order'?'Send order to Tony':'Send quote request to Tony'};
-function otext(){const t=draw(),Q=OQ==='quote';let s="BARKER – "+(Q?'QUOTE REQUEST (not an order)':'ORDER')+'\nJob/PO: '+($('po').value||'—')+'\n'+$('dl').value+'\nNeeded by: '+($('nb').value||'—')+'\n\n';
+function otext(){const t=draw(),Q=OQ==='quote';let s="BARKER MANAGEMENT – "+(Q?'QUOTE REQUEST (not an order)':'ORDER')+'\nJob/PO: '+($('po').value||'—')+'\n'+$('dl').value+'\nNeeded by: '+($('nb').value||'—')+'\n\n';
  lines.forEach((L,n)=>{s+=(n+1)+') '+L.name+'\n';L.items.filter(vis).forEach(y=>{s+='   '+y.t.replace(/^Material: /,'')+' – '+money(y.amt)+'\n'})});
- return s+'\nMaterial total (my cost): '+money(t)+($('on').value?'\nNotes: '+$('on').value:'')+'\n\nPlease confirm by email. Thanks! – Barker'}
+ return s+'\nMaterial total (my cost): '+money(t)+($('on').value?'\nNotes: '+$('on').value:'')+'\n\nPlease confirm by email. Thanks! – Barker Management'}
 $('osend').onclick=()=>{if(!lines.length)return alert('Add materials first.');
- location.href='mailto:'+TONY+'?subject='+encodeURIComponent("Barker "+(OQ==='quote'?'quote request':'order')+' – '+($('po').value.trim()||'new'))+'&body='+encodeURIComponent(otext());
+ location.href='mailto:'+TONY+'?subject='+encodeURIComponent("Barker Management "+(OQ==='quote'?'quote request':'order')+' – '+($('po').value.trim()||'new'))+'&body='+encodeURIComponent(otext());
  $('osent').innerHTML='<div class="okmsg">Your email app should open with the '+(OQ==='quote'?'quote request':'order')+' to Tony filled in — just press Send.</div>'};
 $('oclr').onclick=()=>{lines=[];save();['po','nb','on'].forEach(k=>$(k).value='');draw()};
 $('ph').oninput=()=>{const d=$('ph').value.replace(/\D/g,'').replace(/^1(?=\d{10})/,'').slice(0,10);$('ph').value=d.length>6?d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6):d.length>3?d.slice(0,3)+'-'+d.slice(3):d};
